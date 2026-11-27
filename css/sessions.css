@@ -1,0 +1,884 @@
+/* ========================================================
+   CineSelect - Sessions, Watchlist & Account Styles
+   ======================================================== */
+
+/* --- 1. BOOKMARK BUTTONS & HEADER BADGE --- */
+.movie-card,
+.hero__featured {
+  position: relative;
+  cursor: pointer;
+}
+
+/* Bookmark button on movie card (Grid) */
+.movie-card__bookmark {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  z-index: 5;
+}
+
+.movie-card__bookmark:hover {
+  background: rgba(15, 23, 42, 0.85);
+  transform: scale(1.08);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.movie-card__bookmark--active {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #0f172a;
+}
+
+.movie-card__bookmark--active:hover {
+  background: #d97706;
+  border-color: #d97706;
+}
+
+/* Bookmark button inside Detail Modal */
+.movie-detail__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  align-items: center;
+}
+
+.movie-detail__bookmark-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.movie-detail__bookmark-btn--active {
+  background-color: #fef3c7;
+  color: #b45309;
+  border-color: #fcd34d;
+}
+
+/* Header Watchlist Badge */
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #12243d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 12px;
+  margin-left: 6px;
+  vertical-align: middle;
+  transition: all 0.2s ease;
+}
+
+.header__nav-link:hover .nav-badge {
+  background-color: #f59e0b;
+  color: #0f172a;
+}
+
+/* Header User Profile link */
+.user-greeting {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background-color: #f1f5f9;
+  transition: background 0.2s;
+}
+
+.user-greeting:hover {
+  background-color: #e2e8f0;
+}
+
+/* --- 2. WATCHLIST MODAL (A.6) --- */
+.modal__card--watchlist {
+  max-width: 680px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 24px;
+  border: none;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+
+.modal__card--watchlist .modal__header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #e2e8f0;
+  align-items: center;
+}
+
+.modal__card--watchlist .modal__title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.modal__card--checkout .modal__header {
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.modal__card--checkout .checkout__header {
+  margin-bottom: 0;
+}
+
+.watchlist-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.watchlist-header__count {
+  font-size: 13px;
+  background-color: #f1f5f9;
+  color: #475569;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.watchlist__body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  max-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.watchlist-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  transition: background-color 0.2s;
+}
+
+.watchlist-item:hover {
+  background-color: #f1f5f9;
+}
+
+.watchlist-item__thumb {
+  width: 48px;
+  height: 64px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.watchlist-item__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.watchlist-item__title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.watchlist-item__meta {
+  font-size: 13px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.watchlist-item__rating {
+  color: #d97706;
+  font-weight: 700;
+}
+
+.watchlist-item__remove-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+  font-size: 20px;
+  transition: all 0.2s;
+}
+
+.watchlist-item__remove-btn:hover {
+  color: #ef4444;
+  background-color: #fee2e2;
+}
+
+.watchlist__empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: #64748b;
+}
+
+.watchlist__empty-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.watchlist__empty-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 6px;
+}
+
+.watchlist__empty-desc {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 20px;
+}
+
+.watchlist__footer {
+  padding: 20px 24px;
+  border-top: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.watchlist__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.watchlist__summary-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #64748b;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.watchlist__summary-time {
+  font-size: 15px;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.watchlist__actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* --- 3. SESSION CHECKOUT MODAL (A.7) --- */
+.modal__card--checkout {
+  max-width: 640px;
+  max-height: 88vh;
+  padding: 28px;
+  border-radius: 24px;
+  border: none;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+  overflow-y: auto;
+}
+
+.checkout__header {
+  margin-bottom: 24px;
+}
+
+.checkout__title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 6px;
+}
+
+.checkout__subtitle {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+.checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.checkout-form__grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.checkout-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checkout-form__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.checkout-form__input,
+.checkout-form__select,
+.checkout-form__textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #0f172a;
+  background-color: #ffffff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.checkout-form__input:focus,
+.checkout-form__select:focus,
+.checkout-form__textarea:focus {
+  border-color: #12243d;
+  box-shadow: 0 0 0 3px rgba(18, 36, 61, 0.1);
+}
+
+.checkout-form__textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+/* Movie Summary inside checkout */
+.checkout__movies-box {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.checkout__movies-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #64748b;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.checkout__movies-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.checkout__movie-pill {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.checkout__total-time {
+  font-size: 13px;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.checkout-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+/* --- 4. SESSION SUCCESS SCREEN (A.8) --- */
+.modal__card--success {
+  max-width: 520px;
+  padding: 40px 32px 32px;
+  text-align: center;
+  border-radius: 24px;
+  border: none;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+}
+
+.success__icon-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #ecfdf5;
+  color: #10b981;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 32px;
+  border: 2px solid #a7f3d0;
+}
+
+.success__title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 8px;
+}
+
+.success__desc {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 24px;
+}
+
+.success__code-card {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.success__code-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #64748b;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.success__code-value {
+  font-size: 28px;
+  font-weight: 900;
+  color: #12243d;
+  letter-spacing: 2px;
+  margin: 6px 0;
+  font-family: monospace;
+}
+
+.success__details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  text-align: left;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.success__detail-item span {
+  display: block;
+  color: #64748b;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.success__detail-item strong {
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.success__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* --- 5. MY ACCOUNT & SESSION HISTORY MODAL (A.9) --- */
+.modal__card--account {
+  max-width: 760px;
+  max-height: 88vh;
+  padding: 0;
+  border-radius: 24px;
+  border: none;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.account__header {
+  padding: 24px 28px;
+  background-color: #0f172a;
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.account__user-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.account__avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.account__user-name {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+}
+
+.account__user-email {
+  font-size: 13px;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+.account__body {
+  padding: 24px 28px;
+  overflow-y: auto;
+  max-height: 60vh;
+}
+
+.account__section-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.account__sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.session-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s;
+}
+
+.session-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.session-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.session-card__code {
+  font-size: 16px;
+  font-weight: 800;
+  color: #12243d;
+  font-family: monospace;
+}
+
+.session-card__status-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.session-card__status-badge--upcoming {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.session-card__status-badge--completed {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.session-card__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  background-color: #f8fafc;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+
+.session-card__col span {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.session-card__col strong {
+  color: #0f172a;
+}
+
+.session-card__movies {
+  margin-bottom: 14px;
+}
+
+.session-card__movies-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.session-card__movies-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.session-card__tag {
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.session-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 10px;
+}
+
+.session-card__toggle-btn {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #334155;
+  transition: all 0.2s;
+}
+
+.session-card__toggle-btn:hover {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+.account__empty-sessions {
+  text-align: center;
+  padding: 40px 20px;
+  color: #64748b;
+  background-color: #f8fafc;
+  border-radius: 16px;
+  border: 1px dashed #cbd5e1;
+}
+
+@media (max-width: 640px) {
+  .checkout-form__grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .watchlist__footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .watchlist__actions {
+    justify-content: stretch;
+  }
+  .watchlist__actions .btn {
+    flex: 1;
+  }
+}
+
+/* --- 6. TOAST NOTIFICATION --- */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  background-color: #0f172a;
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: all 0.25s ease;
+  pointer-events: auto;
+  max-width: 340px;
+}
+
+.toast--show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast--success {
+  border-left: 4px solid #10b981;
+}
+
+.toast--warning {
+  border-left: 4px solid #f59e0b;
+}
+
+.toast--info {
+  border-left: 4px solid #3b82f6;
+}
+
+/* --- 7. GLOBAL RESPONSIVE LAYOUT FIXES --- */
+@media (max-width: 900px) {
+  .header {
+    padding: 16px 24px;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .header__nav {
+    gap: 24px;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    margin: 40px auto 64px;
+    padding: 0 24px;
+  }
+  .hero__content {
+    max-width: 100%;
+  }
+  .hero__title {
+    font-size: 40px;
+  }
+  .gallery {
+    padding: 0 24px;
+  }
+  .gallery__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .gallery__controls {
+    flex-wrap: wrap;
+  }
+  .gallery__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    padding: 14px 16px;
+  }
+  .header__nav {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 20px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .header__actions {
+    flex-wrap: wrap;
+  }
+  .hero {
+    padding: 0 16px;
+    margin: 28px auto 48px;
+  }
+  .hero__title {
+    font-size: 32px;
+  }
+  .gallery {
+    padding: 0 16px;
+  }
+  .gallery__grid {
+    grid-template-columns: 1fr;
+  }
+  .modal__genres-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .movie-detail__hero {
+    padding: 36px 20px 20px;
+  }
+  .movie-detail__body {
+    padding: 20px;
+  }
+  .movie-detail__grid-info {
+    grid-template-columns: 1fr;
+  }
+  .movie-detail__related-grid {
+    grid-template-columns: 1fr;
+  }
+  .success__details,
+  .success__actions {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+  .footer {
+    padding: 16px;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+  .footer__text {
+    text-align: center;
+  }
+}

@@ -175,6 +175,85 @@ const closeModalBtn = document.querySelector("#close-modal-btn");
 const applyFilterBtn = document.querySelector("#apply-filter-btn");
 const resetFilterBtn = document.querySelector("#reset-filter-btn");
 
+// Security helpers: XSS escape & salted 1-way hash
+function escapeHTML(str) {
+  if (!str) return "";
+  const div = document.createElement("div");
+  div.textContent = String(str);
+  return div.innerHTML;
+}
+
+function simpleHash(str) {
+  const salted = "CineSelect_2026_" + str;
+  let hash = 5381;
+  for (let i = 0; i < salted.length; i++) {
+    hash = (hash * 33) ^ salted.charCodeAt(i);
+  }
+  return (hash >>> 0).toString(16);
+}
+
+// --------------------------------------------------------
+// Toast Notification Helper
+// --------------------------------------------------------
+function showToast(message, type = "info") {
+  let container = document.querySelector(".toast-container");
+  if (!container) {
+    container = document.createElement("div");
+    container.className = "toast-container";
+    document.body.appendChild(container);
+  }
+
+  const toast = document.createElement("div");
+  toast.className = `toast toast--${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.classList.add("toast--show");
+  });
+
+  setTimeout(() => {
+    toast.classList.remove("toast--show");
+    setTimeout(() => toast.remove(), 250);
+  }, 3000);
+}
+
+// --------------------------------------------------------
+// Watchlist LocalStorage Helpers (Per-User, A.6)
+// --------------------------------------------------------
+function getCurrentUser() {
+  return JSON.parse(localStorage.getItem("cineSelect_currentUser"));
+}
+
+function getWatchlistStorageKey() {
+  const user = getCurrentUser();
+  return user ? `cineSelect_watchlist_${user.email}` : null;
+}
+
+function getWatchlist() {
+  const key = getWatchlistStorageKey();
+  if (!key) return [];
+  return JSON.parse(localStorage.getItem(key)) || [];
+}
+
+function saveWatchlist(ids) {
+  const key = getWatchlistStorageKey();
+  if (!key) return;
+  localStorage.setItem(key, JSON.stringify(ids));
+  updateNavWatchlistBadge();
+}
+
+function isMovieInWatchlist(movieId) {
+  return getWatchlist().includes(Number(movieId));
+}
+
+function updateNavWatchlistBadge() {
+  const badge = document.querySelector("#nav-watchlist-count");
+  if (badge) {
+    badge.textContent = getWatchlist().length;
+  }
+}
+
 // Render movie grid
 function renderMovies(movieList) {
   moviesGrid.innerHTML = "";
@@ -188,11 +267,25 @@ function renderMovies(movieList) {
     return;
   }
 
+  const watchlist = getWatchlist();
+
   movieList.forEach((movie) => {
+    const isBookmarked = watchlist.includes(movie.id);
     const movieCard = document.createElement("div");
     movieCard.className = `movie-card ${movie.className}`;
     movieCard.dataset.id = movie.id;
     movieCard.innerHTML = `
+      <button
+        type="button"
+        class="movie-card__bookmark ${isBookmarked ? "movie-card__bookmark--active" : ""}"
+        data-bookmark-id="${movie.id}"
+        title="${isBookmarked ? "Remove from Watchlist" : "Add to Watchlist"}"
+        aria-label="Bookmark film"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="${isBookmarked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+        </svg>
+      </button>
       <h2 class="movie-card__title">${movie.title}</h2>
       <div class="movie-card__meta">
         <span class="movie-card__rating">★ ${movie.rating}</span>
@@ -207,13 +300,15 @@ function renderMovies(movieList) {
 function applyAllFiltersAndSort() {
   let result = [...moviesInfor];
 
-  // 1. Search keyword (Title or Genre)
+  // 1. Search keyword (Title, Genre, Director, or Cast)
   const keyword = searchInput ? searchInput.value.trim().toLowerCase() : "";
   if (keyword) {
     result = result.filter((movie) => {
       const titleMatch = movie.title.toLowerCase().includes(keyword);
       const genreMatch = movie.genre.toLowerCase().includes(keyword);
-      return titleMatch || genreMatch;
+      const directorMatch = movie.director.toLowerCase().includes(keyword);
+      const castMatch = movie.cast.toLowerCase().includes(keyword);
+      return titleMatch || genreMatch || directorMatch || castMatch;
     });
   }
 
@@ -311,6 +406,18 @@ if (moreFiltersBtn && filterModal && closeModalBtn) {
   closeModalBtn.addEventListener("click", () => {
     filterModal.classList.remove("modal--open");
   });
+
+  filterModal.addEventListener("click", (e) => {
+    if (e.target === filterModal) {
+      filterModal.classList.remove("modal--open");
+    }
+  });
+}
+
+// Hero Featured Card -> open The Wild Robot detail
+const heroFeatured = document.querySelector(".hero__featured");
+if (heroFeatured) {
+  heroFeatured.addEventListener("click", () => openMovieDetail(1));
 }
 
 // Advance Filter Modal Apply
@@ -405,6 +512,12 @@ signUpForm.addEventListener("submit", (e) => {
     return;
   }
 
+  // Reject HTML brackets in display name
+  if (/[<>]/.test(userName)) {
+    registerError.textContent = "Name cannot contain < or > characters.";
+    return;
+  }
+
   if (password.length < 8) {
     registerError.textContent = "Password must be at least 8 characters.";
     return;
@@ -439,14 +552,15 @@ signUpForm.addEventListener("submit", (e) => {
   const newUser = {
     name: userName,
     email: email,
-    password: password,
+    password: simpleHash(password),
+    createdAt: new Date().toISOString(),
   };
 
   users.push(newUser);
   localStorage.setItem("cineSelect_users", JSON.stringify(users));
 
   signUpForm.reset();
-  alert("Account created successfully! Please sign in.");
+  showToast("Account created successfully! Please sign in.", "success");
 
   const signInTab = document.querySelector('.auth__tab[data-tab="signin"]');
   if (signInTab) {
@@ -513,23 +627,28 @@ const headerActions = document.querySelector(".header__actions");
 function renderHeaderAuth() {
   if (!headerActions) return;
 
-  const currentUser = JSON.parse(
-    localStorage.getItem("cineSelect_currentUser"),
-  );
+  const currentUser = getCurrentUser();
 
   if (currentUser) {
     headerActions.innerHTML = `
-      <span class="user-greeting" style="font-weight: 500; font-size: 15px;">
-        Hi, <strong>${currentUser.name}</strong>
+      <span class="user-greeting" id="header-user-btn" style="font-weight: 500; font-size: 14px;" title="View Account & Sessions">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Hi, <strong>${escapeHTML(currentUser.name)}</strong>
       </span>
+      <button class="btn btn--outline" id="my-account-btn">My Account</button>
       <button class="btn btn--outline" id="logout-btn">Log out</button>
     `;
+
+    document.querySelector("#header-user-btn")?.addEventListener("click", openAccountModal);
+    document.querySelector("#my-account-btn")?.addEventListener("click", openAccountModal);
 
     const logoutBtn = document.querySelector("#logout-btn");
     if (logoutBtn) {
       logoutBtn.addEventListener("click", () => {
         localStorage.removeItem("cineSelect_currentUser");
         renderHeaderAuth();
+        applyAllFiltersAndSort();
+        showToast("Logged out successfully.", "info");
       });
     }
   } else {
@@ -548,6 +667,8 @@ function renderHeaderAuth() {
       signUpBtn.addEventListener("click", () => openAuthModal("signup"));
     }
   }
+
+  updateNavWatchlistBadge();
 }
 
 renderHeaderAuth();
@@ -567,10 +688,13 @@ if (signInForm) {
     const password = loginPasswordInput.value;
     const isRemember = rememberMeCheckbox.checked;
 
-    //  Check account in localStorage
+    // Verify hashed password (and upgrade legacy plaintext if present)
     const users = JSON.parse(localStorage.getItem("cineSelect_users")) || [];
+    const hashedInput = simpleHash(password);
     const matchedUser = users.find(
-      (user) => user.email === email && user.password === password,
+      (user) =>
+        user.email === email &&
+        (user.password === hashedInput || user.password === password),
     );
 
     if (!matchedUser) {
@@ -578,10 +702,16 @@ if (signInForm) {
       return;
     }
 
+    if (matchedUser.password === password) {
+      matchedUser.password = hashedInput;
+      localStorage.setItem("cineSelect_users", JSON.stringify(users));
+    }
+
     //  Save active user session (excluding password)
     const currentUser = {
       name: matchedUser.name,
       email: matchedUser.email,
+      createdAt: matchedUser.createdAt || new Date().toISOString(),
     };
     localStorage.setItem("cineSelect_currentUser", JSON.stringify(currentUser));
 
@@ -596,6 +726,41 @@ if (signInForm) {
     signInForm.reset();
     closeAuthModal();
     renderHeaderAuth();
+    applyAllFiltersAndSort();
+    showToast(`Welcome back, ${currentUser.name}!`, "success");
+  });
+}
+
+// Demo Login Button
+const demoLoginBtn = document.querySelector("#demo-login-btn");
+if (demoLoginBtn) {
+  demoLoginBtn.addEventListener("click", () => {
+    const demoEmail = "demo@cineselect.com";
+    const demoPassword = "Password123!";
+
+    const users = JSON.parse(localStorage.getItem("cineSelect_users")) || [];
+    const existingDemo = users.find((u) => u.email === demoEmail);
+    const hashedDemoPw = simpleHash(demoPassword);
+
+    if (!existingDemo) {
+      users.push({
+        name: "Demo Reviewer",
+        email: demoEmail,
+        password: hashedDemoPw,
+        createdAt: new Date().toISOString(),
+      });
+      localStorage.setItem("cineSelect_users", JSON.stringify(users));
+    } else if (existingDemo.password !== hashedDemoPw) {
+      existingDemo.password = hashedDemoPw;
+      localStorage.setItem("cineSelect_users", JSON.stringify(users));
+    }
+
+    if (loginEmailInput) loginEmailInput.value = demoEmail;
+    if (loginPasswordInput) loginPasswordInput.value = demoPassword;
+
+    if (signInForm) {
+      signInForm.dispatchEvent(new Event("submit"));
+    }
   });
 }
 
@@ -637,6 +802,7 @@ function openMovieDetail(movieId) {
   if (!movie || !movieDetailModal || !movieDetailContent) return;
 
   const relatedMovies = getRelatedMovies(movie);
+  const isBookmarked = isMovieInWatchlist(movie.id);
 
   movieDetailContent.innerHTML = `
     <div class="movie-detail__hero ${movie.className}">
@@ -653,7 +819,21 @@ function openMovieDetail(movieId) {
     </div>
 
     <div class="movie-detail__body">
-      <div class="movie-detail__section">
+      <div class="movie-detail__actions">
+        <button
+          type="button"
+          class="btn ${isBookmarked ? "btn--outline movie-detail__bookmark-btn--active" : "btn--primary"} movie-detail__bookmark-btn"
+          id="detail-bookmark-btn"
+          data-id="${movie.id}"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="${isBookmarked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+          </svg>
+          <span>${isBookmarked ? "✓ In Watchlist" : "+ Add to Watchlist"}</span>
+        </button>
+      </div>
+
+      <div class="movie-detail__section" style="margin-top: 20px;">
         <p class="movie-detail__label">Plot summary</p>
         <p class="movie-detail__synopsis">${movie.synopsis}</p>
       </div>
@@ -688,12 +868,34 @@ function openMovieDetail(movieId) {
     </div>
   `;
 
+  const detailBookmarkBtn = movieDetailContent.querySelector("#detail-bookmark-btn");
+  if (detailBookmarkBtn) {
+    detailBookmarkBtn.addEventListener("click", () => {
+      toggleWatchlist(movie.id);
+      const updated = isMovieInWatchlist(movie.id);
+      detailBookmarkBtn.className = `btn ${updated ? "btn--outline movie-detail__bookmark-btn--active" : "btn--primary"} movie-detail__bookmark-btn`;
+      detailBookmarkBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="${updated ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+          <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+        </svg>
+        <span>${updated ? "✓ In Watchlist" : "+ Add to Watchlist"}</span>
+      `;
+    });
+  }
+
   movieDetailModal.classList.add("modal--open");
 }
 
-// dectect movies element
+// dectect movies element (Bookmark or Detail)
 if (moviesGrid) {
   moviesGrid.addEventListener("click", (e) => {
+    const bookmarkBtn = e.target.closest("[data-bookmark-id]");
+    if (bookmarkBtn) {
+      e.stopPropagation();
+      toggleWatchlist(Number(bookmarkBtn.dataset.bookmarkId));
+      return;
+    }
+
     const card = e.target.closest(".movie-card");
     if (card && card.dataset.id) {
       openMovieDetail(card.dataset.id);
@@ -722,17 +924,6 @@ if (movieDetailModal) {
   });
 }
 
-// Using escape button
-document.addEventListener("keydown", (e) => {
-  if (
-    e.key === "Escape" &&
-    movieDetailModal &&
-    movieDetailModal.classList.contains("modal--open")
-  ) {
-    closeMovieDetail();
-  }
-});
-
 // Move to the related movie
 if (movieDetailContent) {
   movieDetailContent.addEventListener("click", (e) => {
@@ -744,3 +935,501 @@ if (movieDetailContent) {
     }
   });
 }
+
+// --------------------------------------------------------
+// Watchlist Logic & Duration Calculation (A.6)
+// --------------------------------------------------------
+const watchlistModal = document.querySelector("#watchlist-modal");
+const closeWatchlistBtn = document.querySelector("#close-watchlist-btn");
+const navMyListLink = document.querySelector("#nav-my-list");
+const watchlistItemsContainer = document.querySelector("#watchlist-items-container");
+const watchlistCountBadge = document.querySelector("#watchlist-count-badge");
+const watchlistTotalTime = document.querySelector("#watchlist-total-time");
+const clearWatchlistBtn = document.querySelector("#clear-watchlist-btn");
+const checkoutSessionBtn = document.querySelector("#checkout-session-btn");
+
+function parseDurationToMinutes(durationStr) {
+  if (!durationStr) return 0;
+  const hoursMatch = durationStr.match(/(\d+)\s*h/);
+  const minutesMatch = durationStr.match(/(\d+)\s*m/);
+
+  const hours = hoursMatch ? parseInt(hoursMatch[1], 10) : 0;
+  const minutes = minutesMatch ? parseInt(minutesMatch[1], 10) : 0;
+
+  return hours * 60 + minutes;
+}
+
+function formatTotalWatchTime(movieList) {
+  if (!movieList || movieList.length === 0) {
+    return "Tổng 0 phim — 0 phút";
+  }
+
+  const totalMinutes = movieList.reduce((sum, movie) => {
+    return sum + parseDurationToMinutes(movie.duration);
+  }, 0);
+
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  let timeString = "";
+  if (hours > 0 && minutes > 0) {
+    timeString = `${hours} giờ ${minutes} phút`;
+  } else if (hours > 0) {
+    timeString = `${hours} giờ`;
+  } else {
+    timeString = `${minutes} phút`;
+  }
+
+  return `Tổng ${movieList.length} phim — ${timeString}`;
+}
+
+function toggleWatchlist(movieId) {
+  const currentUser = getCurrentUser();
+  if (!currentUser) {
+    showToast("Please sign in to save films to your watchlist!", "warning");
+    openAuthModal("signin");
+    return;
+  }
+
+  let watchlist = getWatchlist();
+  const idNum = Number(movieId);
+  const movie = moviesInfor.find((m) => m.id === idNum);
+
+  if (watchlist.includes(idNum)) {
+    watchlist = watchlist.filter((id) => id !== idNum);
+    showToast(`Removed "${movie?.title || "film"}" from watchlist.`, "info");
+  } else {
+    watchlist.push(idNum);
+    showToast(`Added "${movie?.title || "film"}" to watchlist!`, "success");
+  }
+
+  saveWatchlist(watchlist);
+  applyAllFiltersAndSort();
+
+  if (watchlistModal && watchlistModal.classList.contains("modal--open")) {
+    renderWatchlistModal();
+  }
+}
+
+function renderWatchlistModal() {
+  const watchlistIds = getWatchlist();
+  const selectedMovies = moviesInfor.filter((m) => watchlistIds.includes(m.id));
+
+  if (watchlistCountBadge) {
+    watchlistCountBadge.textContent = `${selectedMovies.length} film${selectedMovies.length === 1 ? "" : "s"}`;
+  }
+
+  if (watchlistTotalTime) {
+    watchlistTotalTime.textContent = formatTotalWatchTime(selectedMovies);
+  }
+
+  if (selectedMovies.length === 0) {
+    watchlistItemsContainer.innerHTML = `
+      <div class="watchlist__empty">
+        <span class="watchlist__empty-icon">🎬</span>
+        <h4 class="watchlist__empty-title">Your watchlist is empty</h4>
+        <p class="watchlist__empty-desc">Explore our handpicked collection and bookmark films you would love to watch!</p>
+      </div>
+    `;
+    if (checkoutSessionBtn) checkoutSessionBtn.disabled = true;
+    return;
+  }
+
+  if (checkoutSessionBtn) checkoutSessionBtn.disabled = false;
+
+  watchlistItemsContainer.innerHTML = selectedMovies
+    .map(
+      (movie) => `
+      <div class="watchlist-item" data-id="${movie.id}">
+        <div class="watchlist-item__thumb ${movie.className}"></div>
+        <div class="watchlist-item__info">
+          <h4 class="watchlist-item__title">${movie.title}</h4>
+          <div class="watchlist-item__meta">
+            <span class="watchlist-item__rating">★ ${movie.rating}</span>
+            <span>•</span>
+            <span>${movie.year}</span>
+            <span>•</span>
+            <span>${movie.duration}</span>
+            <span>•</span>
+            <span>${movie.genre}</span>
+          </div>
+        </div>
+        <button type="button" class="watchlist-item__remove-btn" data-remove-id="${movie.id}" title="Remove film">&times;</button>
+      </div>
+    `,
+    )
+    .join("");
+}
+
+function openWatchlistModal() {
+  const currentUser = getCurrentUser();
+  if (!currentUser) {
+    showToast("Please sign in to view your watchlist.", "warning");
+    openAuthModal("signin");
+    return;
+  }
+
+  renderWatchlistModal();
+  if (watchlistModal) watchlistModal.classList.add("modal--open");
+}
+
+function closeWatchlistModal() {
+  if (watchlistModal) watchlistModal.classList.remove("modal--open");
+}
+
+if (navMyListLink) {
+  navMyListLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    openWatchlistModal();
+  });
+}
+
+if (closeWatchlistBtn) closeWatchlistBtn.addEventListener("click", closeWatchlistModal);
+if (watchlistModal) {
+  watchlistModal.addEventListener("click", (e) => {
+    if (e.target === watchlistModal) closeWatchlistModal();
+  });
+}
+
+if (watchlistItemsContainer) {
+  watchlistItemsContainer.addEventListener("click", (e) => {
+    const removeBtn = e.target.closest("[data-remove-id]");
+    if (removeBtn) {
+      const movieId = Number(removeBtn.dataset.removeId);
+      toggleWatchlist(movieId);
+      renderWatchlistModal();
+    }
+  });
+}
+
+if (clearWatchlistBtn) {
+  clearWatchlistBtn.addEventListener("click", () => {
+    if (getWatchlist().length === 0) return;
+    if (confirm("Are you sure you want to remove all films from your watchlist?")) {
+      saveWatchlist([]);
+      renderWatchlistModal();
+      applyAllFiltersAndSort();
+      showToast("Watchlist cleared.", "info");
+    }
+  });
+}
+
+// --------------------------------------------------------
+// Session Confirmation & Checkout (A.7)
+// --------------------------------------------------------
+const checkoutModal = document.querySelector("#checkout-modal");
+const closeCheckoutBtn = document.querySelector("#close-checkout-btn");
+const checkoutForm = document.querySelector("#checkout-form");
+const sessionHostName = document.querySelector("#session-host-name");
+const sessionDate = document.querySelector("#session-date");
+const sessionTime = document.querySelector("#session-time");
+const sessionDevice = document.querySelector("#session-device");
+const sessionNotes = document.querySelector("#session-notes");
+const checkoutMoviesPills = document.querySelector("#checkout-movies-pills");
+const checkoutSummaryDuration = document.querySelector("#checkout-summary-duration");
+const backToWatchlistBtn = document.querySelector("#back-to-watchlist-btn");
+
+function openCheckoutModal() {
+  const currentUser = getCurrentUser();
+  if (!currentUser) {
+    openAuthModal("signin");
+    return;
+  }
+
+  const watchlistIds = getWatchlist();
+  const selectedMovies = moviesInfor.filter((m) => watchlistIds.includes(m.id));
+
+  if (selectedMovies.length === 0) {
+    showToast("Please select at least one film before scheduling.", "warning");
+    return;
+  }
+
+  closeWatchlistModal();
+
+  if (sessionHostName) sessionHostName.value = currentUser.name || "";
+
+  const today = new Date().toISOString().split("T")[0];
+  if (sessionDate) {
+    sessionDate.min = today;
+    if (!sessionDate.value) sessionDate.value = today;
+  }
+
+  if (checkoutMoviesPills) {
+    checkoutMoviesPills.innerHTML = selectedMovies
+      .map((m) => `<span class="checkout__movie-pill">${m.title} (${m.duration})</span>`)
+      .join("");
+  }
+
+  if (checkoutSummaryDuration) {
+    checkoutSummaryDuration.textContent = formatTotalWatchTime(selectedMovies);
+  }
+
+  if (checkoutModal) checkoutModal.classList.add("modal--open");
+}
+
+function closeCheckoutModal() {
+  if (checkoutModal) checkoutModal.classList.remove("modal--open");
+}
+
+if (checkoutSessionBtn) {
+  checkoutSessionBtn.addEventListener("click", openCheckoutModal);
+}
+
+if (closeCheckoutBtn) closeCheckoutBtn.addEventListener("click", closeCheckoutModal);
+if (checkoutModal) {
+  checkoutModal.addEventListener("click", (e) => {
+    if (e.target === checkoutModal) closeCheckoutModal();
+  });
+}
+
+if (backToWatchlistBtn) {
+  backToWatchlistBtn.addEventListener("click", () => {
+    closeCheckoutModal();
+    openWatchlistModal();
+  });
+}
+
+if (checkoutForm) {
+  checkoutForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const currentUser = getCurrentUser();
+    if (!currentUser) {
+      openAuthModal("signin");
+      return;
+    }
+
+    const watchlistIds = getWatchlist();
+    const selectedMovies = moviesInfor.filter((m) => watchlistIds.includes(m.id));
+
+    if (selectedMovies.length === 0) {
+      showToast("No films selected!", "warning");
+      return;
+    }
+
+    const randomCode = "CIN-" + Math.floor(100000 + Math.random() * 900000);
+
+    const newSession = {
+      id: randomCode,
+      userEmail: currentUser.email,
+      hostName: sessionHostName.value.trim(),
+      date: sessionDate.value,
+      time: sessionTime.value,
+      device: sessionDevice.value,
+      notes: sessionNotes.value.trim(),
+      movies: selectedMovies.map((m) => ({
+        id: m.id,
+        title: m.title,
+        duration: m.duration,
+        rating: m.rating,
+        genre: m.genre,
+      })),
+      totalDuration: formatTotalWatchTime(selectedMovies),
+      status: "Upcoming",
+      createdAt: new Date().toISOString(),
+    };
+
+    const sessions = JSON.parse(localStorage.getItem("cineSelect_sessions")) || [];
+    sessions.unshift(newSession);
+    localStorage.setItem("cineSelect_sessions", JSON.stringify(sessions));
+
+    saveWatchlist([]);
+    applyAllFiltersAndSort();
+    checkoutForm.reset();
+
+    closeCheckoutModal();
+    openSuccessModal(newSession);
+  });
+}
+
+// --------------------------------------------------------
+// Session Success Confirmation (A.8)
+// --------------------------------------------------------
+const sessionSuccessModal = document.querySelector("#session-success-modal");
+const successSessionCode = document.querySelector("#success-session-code");
+const successSessionDatetime = document.querySelector("#success-session-datetime");
+const successSessionDevice = document.querySelector("#success-session-device");
+const successContinueBtn = document.querySelector("#success-continue-btn");
+const successHistoryBtn = document.querySelector("#success-history-btn");
+
+function openSuccessModal(session) {
+  if (!sessionSuccessModal) return;
+
+  if (successSessionCode) successSessionCode.textContent = session.id;
+  if (successSessionDatetime) successSessionDatetime.textContent = `${session.date} at ${session.time}`;
+  if (successSessionDevice) successSessionDevice.textContent = session.device;
+
+  sessionSuccessModal.classList.add("modal--open");
+}
+
+function closeSuccessModal() {
+  if (sessionSuccessModal) sessionSuccessModal.classList.remove("modal--open");
+}
+
+if (successContinueBtn) {
+  successContinueBtn.addEventListener("click", () => {
+    closeSuccessModal();
+    document.querySelector("#the-collection")?.scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+if (successHistoryBtn) {
+  successHistoryBtn.addEventListener("click", () => {
+    closeSuccessModal();
+    openAccountModal();
+  });
+}
+
+if (sessionSuccessModal) {
+  sessionSuccessModal.addEventListener("click", (e) => {
+    if (e.target === sessionSuccessModal) closeSuccessModal();
+  });
+}
+
+// --------------------------------------------------------
+// My Account & Session History (A.9)
+// --------------------------------------------------------
+const accountModal = document.querySelector("#account-modal");
+const closeAccountBtn = document.querySelector("#close-account-btn");
+const accountAvatar = document.querySelector("#account-avatar");
+const accountName = document.querySelector("#account-name");
+const accountEmail = document.querySelector("#account-email");
+const accountSessionsCount = document.querySelector("#account-sessions-count");
+const accountSessionsList = document.querySelector("#account-sessions-list");
+
+function openAccountModal() {
+  const currentUser = getCurrentUser();
+  if (!currentUser) {
+    openAuthModal("signin");
+    return;
+  }
+
+  if (accountName) accountName.textContent = currentUser.name;
+  if (accountEmail) {
+    const joinedDate = currentUser.createdAt
+      ? ` • Member since ${new Date(currentUser.createdAt).toLocaleDateString()}`
+      : "";
+    accountEmail.textContent = `${currentUser.email}${joinedDate}`;
+  }
+  if (accountAvatar) {
+    accountAvatar.textContent = (currentUser.name || "U").charAt(0).toUpperCase();
+  }
+
+  renderAccountSessions();
+  if (accountModal) accountModal.classList.add("modal--open");
+}
+
+function closeAccountModal() {
+  if (accountModal) accountModal.classList.remove("modal--open");
+}
+
+function renderAccountSessions() {
+  const currentUser = getCurrentUser();
+  if (!currentUser || !accountSessionsList) return;
+
+  const allSessions = JSON.parse(localStorage.getItem("cineSelect_sessions")) || [];
+  const userSessions = allSessions.filter((s) => s.userEmail === currentUser.email);
+
+  if (accountSessionsCount) {
+    accountSessionsCount.textContent = `${userSessions.length} session${userSessions.length === 1 ? "" : "s"}`;
+  }
+
+  if (userSessions.length === 0) {
+    accountSessionsList.innerHTML = `
+      <div class="account__empty-sessions">
+        <p style="font-size: 15px; font-weight: 600; color: #334155; margin: 0 0 6px;">No movie sessions yet</p>
+        <p style="font-size: 13px; margin: 0;">Bookmark films to your watchlist and schedule your very first cinema session!</p>
+      </div>
+    `;
+    return;
+  }
+
+  accountSessionsList.innerHTML = userSessions
+    .map((session) => {
+      const isCompleted = session.status === "Completed";
+      const safeId = escapeHTML(session.id);
+      return `
+        <div class="session-card" data-session-id="${safeId}">
+          <div class="session-card__header">
+            <span class="session-card__code">${safeId}</span>
+            <span class="session-card__status-badge ${isCompleted ? "session-card__status-badge--completed" : "session-card__status-badge--upcoming"}">
+              ${isCompleted ? "✓ Completed (Đã xem xong)" : "⏳ Upcoming (Sắp tới)"}
+            </span>
+          </div>
+
+          <div class="session-card__grid">
+            <div class="session-card__col">
+              <span>Date & Time</span>
+              <strong>${escapeHTML(session.date)} at ${escapeHTML(session.time)}</strong>
+            </div>
+            <div class="session-card__col">
+              <span>Playback Device</span>
+              <strong>${escapeHTML(session.device)}</strong>
+            </div>
+            <div class="session-card__col">
+              <span>Duration</span>
+              <strong>${escapeHTML(session.totalDuration)}</strong>
+            </div>
+          </div>
+
+          <div class="session-card__movies">
+            <div class="session-card__movies-label">Films in this session:</div>
+            <div class="session-card__movies-tags">
+              ${session.movies.map((m) => `<span class="session-card__tag">${escapeHTML(m.title)}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="session-card__actions">
+            <button
+              type="button"
+              class="session-card__toggle-btn"
+              data-toggle-id="${safeId}"
+            >
+              ${isCompleted ? "Mark as Upcoming" : "Mark as Watched (Đánh dấu đã xem)"}
+            </button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+if (closeAccountBtn) closeAccountBtn.addEventListener("click", closeAccountModal);
+if (accountModal) {
+  accountModal.addEventListener("click", (e) => {
+    if (e.target === accountModal) closeAccountModal();
+  });
+}
+
+if (accountSessionsList) {
+  accountSessionsList.addEventListener("click", (e) => {
+    const toggleBtn = e.target.closest("[data-toggle-id]");
+    if (!toggleBtn) return;
+
+    const sessionId = toggleBtn.dataset.toggleId;
+    const allSessions = JSON.parse(localStorage.getItem("cineSelect_sessions")) || [];
+
+    const targetSession = allSessions.find((s) => s.id === sessionId);
+    if (targetSession) {
+      targetSession.status = targetSession.status === "Completed" ? "Upcoming" : "Completed";
+      localStorage.setItem("cineSelect_sessions", JSON.stringify(allSessions));
+      renderAccountSessions();
+      showToast(`Session ${sessionId} marked as ${targetSession.status}.`, "info");
+    }
+  });
+}
+
+// --------------------------------------------------------
+// Global Keydown Handler (ESC closes any active modal)
+// --------------------------------------------------------
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeMovieDetail();
+    closeAuthModal();
+    closeWatchlistModal();
+    closeCheckoutModal();
+    closeSuccessModal();
+    closeAccountModal();
+    if (filterModal) filterModal.classList.remove("modal--open");
+  }
+});

@@ -9,6 +9,7 @@ body {
   background-color: whitesmoke;
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
 }
 
 /* Common Buttons */
@@ -43,4 +44,10 @@ body {
 
 .btn--primary:hover {
   background-color: #1e293b;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
 }

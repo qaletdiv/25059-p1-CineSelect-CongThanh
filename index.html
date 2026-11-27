@@ -24,9 +24,11 @@
       </div>
 
       <nav class="header__nav">
-        <a href="#" class="header__nav-link">Discover</a>
-        <a href="#" class="header__nav-link">My list</a>
-        <a href="#" class="header__nav-link">About</a>
+        <a href="#the-collection" class="header__nav-link">Discover</a>
+        <a href="#" class="header__nav-link" id="nav-my-list">
+          My list <span class="nav-badge" id="nav-watchlist-count">0</span>
+        </a>
+        <a href="#about" class="header__nav-link">About</a>
       </nav>
 
       <div class="header__actions">
@@ -65,7 +67,7 @@
     </section>
 
     <!-- MOVIES GALLERY -->
-    <section class="gallery">
+    <section class="gallery" id="the-collection">
       <div class="gallery__header">
         <div class="gallery__title-group">
           <p class="gallery__subtitle">THE COLLECTION</p>
@@ -331,6 +333,14 @@
           <button type="submit" class="btn btn--primary auth-form__submit">
             Sign in
           </button>
+          <button
+            type="button"
+            class="btn btn--outline auth-form__demo-btn"
+            id="demo-login-btn"
+            style="width: 100%; margin-top: 10px;"
+          >
+            Fill Demo Account (demo@cineselect.com)
+          </button>
         </form>
 
         <!-- SIGN UP FORM -->
@@ -459,8 +469,149 @@
       </div>
     </div>
 
+    <!-- WATCHLIST MODAL (A.6) -->
+    <div class="modal" id="watchlist-modal">
+      <div class="modal__card modal__card--watchlist">
+        <div class="modal__header">
+          <div class="watchlist-header">
+            <h3 class="modal__title">My Watchlist</h3>
+            <span class="watchlist-header__count" id="watchlist-count-badge">0 films</span>
+          </div>
+          <button class="modal__close-btn" id="close-watchlist-btn">&times;</button>
+        </div>
+
+        <div class="watchlist__body" id="watchlist-items-container">
+          <!-- Dynamic items populated by JS -->
+        </div>
+
+        <div class="watchlist__footer">
+          <div class="watchlist__summary">
+            <span class="watchlist__summary-label">Estimated watch time</span>
+            <strong class="watchlist__summary-time" id="watchlist-total-time">Tổng 0 phim — 0 phút</strong>
+          </div>
+          <div class="watchlist__actions">
+            <button type="button" class="btn btn--outline" id="clear-watchlist-btn">Clear all</button>
+            <button type="button" class="btn btn--primary" id="checkout-session-btn">Schedule Session &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSION CHECKOUT MODAL (A.7) -->
+    <div class="modal" id="checkout-modal">
+      <div class="modal__card modal__card--checkout">
+        <div class="modal__header" style="border: none; padding-bottom: 0;">
+          <div class="checkout__header">
+            <h3 class="checkout__title">Schedule Your Movie Session</h3>
+            <p class="checkout__subtitle">Confirm date, time, and playback equipment for your cinema night.</p>
+          </div>
+          <button class="modal__close-btn" id="close-checkout-btn">&times;</button>
+        </div>
+
+        <form class="checkout-form" id="checkout-form">
+          <!-- Summary Box -->
+          <div class="checkout__movies-box">
+            <div class="checkout__movies-label">Selected Films in Session</div>
+            <div class="checkout__movies-list" id="checkout-movies-pills"></div>
+            <div class="checkout__total-time" id="checkout-summary-duration"></div>
+          </div>
+
+          <div class="checkout-form__group">
+            <label class="checkout-form__label" for="session-host-name">Organizer / Representative Name</label>
+            <input type="text" class="checkout-form__input" id="session-host-name" placeholder="Your name" required />
+          </div>
+
+          <div class="checkout-form__grid-2">
+            <div class="checkout-form__group">
+              <label class="checkout-form__label" for="session-date">Viewing Date</label>
+              <input type="date" class="checkout-form__input" id="session-date" required />
+            </div>
+            <div class="checkout-form__group">
+              <label class="checkout-form__label" for="session-time">Starting Time</label>
+              <input type="time" class="checkout-form__input" id="session-time" value="20:00" required />
+            </div>
+          </div>
+
+          <div class="checkout-form__group">
+            <label class="checkout-form__label" for="session-device">Playback Device / Environment</label>
+            <select class="checkout-form__select" id="session-device" required>
+              <option value="Living Room Smart TV (TV phòng khách)">Living Room Smart TV (TV phòng khách)</option>
+              <option value="Home Theater Projector (Máy chiếu gia đình)">Home Theater Projector (Máy chiếu gia đình)</option>
+              <option value="Personal Laptop (Laptop cá nhân)">Personal Laptop (Laptop cá nhân)</option>
+              <option value="Tablet / iPad (Máy tính bảng)">Tablet / iPad (Máy tính bảng)</option>
+            </select>
+          </div>
+
+          <div class="checkout-form__group">
+            <label class="checkout-form__label" for="session-notes">Notes / Special Requests (Optional)</label>
+            <textarea class="checkout-form__textarea" id="session-notes" placeholder="e.g. Popcorn ready, English subtitles, invite friends..."></textarea>
+          </div>
+
+          <div class="checkout-form__actions">
+            <button type="button" class="btn btn--outline" id="back-to-watchlist-btn">&larr; Back to List</button>
+            <button type="submit" class="btn btn--primary" id="confirm-session-btn">Confirm & Schedule</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- SESSION SUCCESS MODAL (A.8) -->
+    <div class="modal" id="session-success-modal">
+      <div class="modal__card modal__card--success">
+        <div class="success__icon-circle">✓</div>
+        <h3 class="success__title">Session Scheduled!</h3>
+        <p class="success__desc">Your movie night has been booked and saved to your account history.</p>
+
+        <div class="success__code-card">
+          <span class="success__code-label">Session ID (Mã phiên xem)</span>
+          <div class="success__code-value" id="success-session-code">CIN-000000</div>
+          <div class="success__details">
+            <div class="success__detail-item">
+              <span>Date & Time</span>
+              <strong id="success-session-datetime">--</strong>
+            </div>
+            <div class="success__detail-item">
+              <span>Device</span>
+              <strong id="success-session-device">--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="success__actions">
+          <button type="button" class="btn btn--outline" id="success-continue-btn">Explore More Films</button>
+          <button type="button" class="btn btn--primary" id="success-history-btn">View in My Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY ACCOUNT MODAL (A.9) -->
+    <div class="modal" id="account-modal">
+      <div class="modal__card modal__card--account">
+        <div class="account__header">
+          <div class="account__user-profile">
+            <div class="account__avatar" id="account-avatar">U</div>
+            <div>
+              <h3 class="account__user-name" id="account-name">User Name</h3>
+              <p class="account__user-email" id="account-email">user@example.com</p>
+            </div>
+          </div>
+          <button class="modal__close-btn" id="close-account-btn" style="color: #ffffff;">&times;</button>
+        </div>
+
+        <div class="account__body">
+          <div class="account__section-title">
+            <span>Your Movie Sessions (Lịch sử phiên xem)</span>
+            <span id="account-sessions-count" style="font-size: 13px; font-weight: 600; color: #64748b;">0 sessions</span>
+          </div>
+          <div class="account__sessions-list" id="account-sessions-list">
+            <!-- Dynamic session cards populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- FOOTER -->
-    <footer class="footer">
+    <footer class="footer" id="about">
       <p class="footer__text">reelmark — a small place for good films.</p>
       <p class="footer__text">&copy; 2026 CineSelect. All rights reserved.</p>
     </footer>

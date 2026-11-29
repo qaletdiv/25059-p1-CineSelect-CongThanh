@@ -192,9 +192,33 @@ function simpleHash(str) {
   return (hash >>> 0).toString(16);
 }
 
-// --------------------------------------------------------
-// Toast Notification Helper
-// --------------------------------------------------------
+// Security helpers: XSS escape & salted 1-way hash
+function escapeHTML(str) {
+  if (!str) return "";
+  const div = document.createElement("div");
+  div.textContent = String(str);
+  return div.innerHTML;
+}
+
+function simpleHash(str) {
+  const salted = "CineSelect_2026_" + str;
+  let hash = 5381;
+  for (let i = 0; i < salted.length; i++) {
+    hash = (hash * 33) ^ salted.charCodeAt(i);
+  }
+  return (hash >>> 0).toString(16);
+}
+
+function safeGetJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+// Toast notification helper
 function showToast(message, type = "info") {
   let container = document.querySelector(".toast-container");
   if (!container) {
@@ -218,11 +242,9 @@ function showToast(message, type = "info") {
   }, 3000);
 }
 
-// --------------------------------------------------------
-// Watchlist LocalStorage Helpers (Per-User, A.6)
-// --------------------------------------------------------
+// Watchlist localStorage helpers (per-user)
 function getCurrentUser() {
-  return JSON.parse(localStorage.getItem("cineSelect_currentUser"));
+  return safeGetJSON("cineSelect_currentUser", null);
 }
 
 function getWatchlistStorageKey() {
@@ -233,7 +255,8 @@ function getWatchlistStorageKey() {
 function getWatchlist() {
   const key = getWatchlistStorageKey();
   if (!key) return [];
-  return JSON.parse(localStorage.getItem(key)) || [];
+  const data = safeGetJSON(key, []);
+  return Array.isArray(data) ? data : [];
 }
 
 function saveWatchlist(ids) {
@@ -469,27 +492,53 @@ const authTabs = document.querySelector("#auth-tabs");
 const signInForm = document.querySelector("#sign-in-form");
 const signUpForm = document.querySelector("#sign-up-form");
 
-authTabs.addEventListener("click", (e) => {
-  const clickedBtn = e.target.closest(".auth__tab");
-  if (!clickedBtn) return;
+const authModalTitle = document.querySelector("#auth-modal-title");
+const authModalSubtitle = document.querySelector("#auth-modal-subtitle");
+const forgotPasswordBtn = document.querySelector("#forgot-password-btn");
 
-  authTabs.querySelectorAll(".auth__tab").forEach((tab) => {
-    tab.classList.remove("auth__tab--active");
+if (authTabs) {
+  authTabs.addEventListener("click", (e) => {
+    const clickedBtn = e.target.closest(".auth__tab");
+    if (!clickedBtn) return;
+
+    if (loginError) loginError.textContent = "";
+    if (registerError) registerError.textContent = "";
+
+    authTabs.querySelectorAll(".auth__tab").forEach((tab) => {
+      tab.classList.remove("auth__tab--active");
+    });
+
+    clickedBtn.classList.add("auth__tab--active");
+    if (clickedBtn.dataset.tab === "signup") {
+      authTabs.classList.add("auth__tabs--signup");
+      signInForm.classList.add("auth-form--hidden");
+      signUpForm.classList.remove("auth-form--hidden");
+      if (authModalTitle) authModalTitle.textContent = "Create your account";
+      if (authModalSubtitle) {
+        authModalSubtitle.textContent =
+          "Join CineSelect to save films and schedule your cinema sessions.";
+      }
+    } else {
+      authTabs.classList.remove("auth__tabs--signup");
+      signUpForm.classList.add("auth-form--hidden");
+      signInForm.classList.remove("auth-form--hidden");
+      if (authModalTitle) authModalTitle.textContent = "Welcome back";
+      if (authModalSubtitle) {
+        authModalSubtitle.textContent =
+          "Sign in to save films and keep your personal watchlist in one place.";
+      }
+    }
   });
+}
 
-  clickedBtn.classList.add("auth__tab--active");
-  if (clickedBtn.dataset.tab === "signup") {
-    authTabs.classList.add("auth__tabs--signup");
-
-    signInForm.classList.add("auth-form--hidden");
-    signUpForm.classList.remove("auth-form--hidden");
-  } else {
-    authTabs.classList.remove("auth__tabs--signup");
-
-    signUpForm.classList.add("auth-form--hidden");
-    signInForm.classList.remove("auth-form--hidden");
-  }
-});
+if (forgotPasswordBtn) {
+  forgotPasswordBtn.addEventListener("click", () => {
+    showToast(
+      "Demo mode: Use 'Fill Demo Account' or create a new account.",
+      "info",
+    );
+  });
+}
 
 // Sign up event
 const registerError = document.querySelector("#register-error");
@@ -541,7 +590,8 @@ signUpForm.addEventListener("submit", (e) => {
     return;
   }
 
-  const users = JSON.parse(localStorage.getItem("cineSelect_users")) || [];
+  const rawUsers = safeGetJSON("cineSelect_users", []);
+  const users = Array.isArray(rawUsers) ? rawUsers : [];
   const isEmailExist = users.some((user) => user.email === email);
 
   if (isEmailExist) {
@@ -679,66 +729,73 @@ const loginEmailInput = document.querySelector("#login-email");
 const loginPasswordInput = document.querySelector("#login-password");
 const rememberMeCheckbox = document.querySelector("#remember-me");
 
+function performSignIn(email, password, isRemember) {
+  if (loginError) loginError.textContent = "";
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  // Verify hashed password (and upgrade legacy plaintext if present)
+  const rawUsers = safeGetJSON("cineSelect_users", []);
+  const users = Array.isArray(rawUsers) ? rawUsers : [];
+  const hashedInput = simpleHash(password);
+  const matchedUser = users.find(
+    (user) =>
+      user.email === normalizedEmail &&
+      (user.password === hashedInput || user.password === password),
+  );
+
+  if (!matchedUser) {
+    if (loginError) loginError.textContent = "Invalid email or password.";
+    return false;
+  }
+
+  if (matchedUser.password === password) {
+    matchedUser.password = hashedInput;
+    localStorage.setItem("cineSelect_users", JSON.stringify(users));
+  }
+
+  // Save active user session (excluding password)
+  const currentUser = {
+    name: matchedUser.name,
+    email: matchedUser.email,
+    createdAt: matchedUser.createdAt || new Date().toISOString(),
+  };
+  localStorage.setItem("cineSelect_currentUser", JSON.stringify(currentUser));
+
+  // Save or remove remembered email
+  if (isRemember) {
+    localStorage.setItem("cineSelect_rememberedEmail", normalizedEmail);
+  } else {
+    localStorage.removeItem("cineSelect_rememberedEmail");
+  }
+
+  if (signInForm) signInForm.reset();
+  closeAuthModal();
+  renderHeaderAuth();
+  applyAllFiltersAndSort();
+  showToast(`Welcome back, ${currentUser.name}!`, "success");
+  return true;
+}
+
 if (signInForm) {
   signInForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    loginError.textContent = "";
-
-    const email = loginEmailInput.value.trim().toLowerCase();
-    const password = loginPasswordInput.value;
-    const isRemember = rememberMeCheckbox.checked;
-
-    // Verify hashed password (and upgrade legacy plaintext if present)
-    const users = JSON.parse(localStorage.getItem("cineSelect_users")) || [];
-    const hashedInput = simpleHash(password);
-    const matchedUser = users.find(
-      (user) =>
-        user.email === email &&
-        (user.password === hashedInput || user.password === password),
-    );
-
-    if (!matchedUser) {
-      loginError.textContent = "Invalid email or password.";
-      return;
-    }
-
-    if (matchedUser.password === password) {
-      matchedUser.password = hashedInput;
-      localStorage.setItem("cineSelect_users", JSON.stringify(users));
-    }
-
-    //  Save active user session (excluding password)
-    const currentUser = {
-      name: matchedUser.name,
-      email: matchedUser.email,
-      createdAt: matchedUser.createdAt || new Date().toISOString(),
-    };
-    localStorage.setItem("cineSelect_currentUser", JSON.stringify(currentUser));
-
-    //  Save or remove remembered email
-    if (isRemember) {
-      localStorage.setItem("cineSelect_rememberedEmail", email);
-    } else {
-      localStorage.removeItem("cineSelect_rememberedEmail");
-    }
-
-    // Reset form, close modal, and update header
-    signInForm.reset();
-    closeAuthModal();
-    renderHeaderAuth();
-    applyAllFiltersAndSort();
-    showToast(`Welcome back, ${currentUser.name}!`, "success");
+    const email = loginEmailInput ? loginEmailInput.value : "";
+    const password = loginPasswordInput ? loginPasswordInput.value : "";
+    const isRemember = rememberMeCheckbox ? rememberMeCheckbox.checked : false;
+    performSignIn(email, password, isRemember);
   });
 }
 
-// Demo Login Button
+// Demo login button
 const demoLoginBtn = document.querySelector("#demo-login-btn");
 if (demoLoginBtn) {
   demoLoginBtn.addEventListener("click", () => {
     const demoEmail = "demo@cineselect.com";
     const demoPassword = "Password123!";
 
-    const users = JSON.parse(localStorage.getItem("cineSelect_users")) || [];
+    const rawUsers = safeGetJSON("cineSelect_users", []);
+    const users = Array.isArray(rawUsers) ? rawUsers : [];
     const existingDemo = users.find((u) => u.email === demoEmail);
     const hashedDemoPw = simpleHash(demoPassword);
 
@@ -758,9 +815,8 @@ if (demoLoginBtn) {
     if (loginEmailInput) loginEmailInput.value = demoEmail;
     if (loginPasswordInput) loginPasswordInput.value = demoPassword;
 
-    if (signInForm) {
-      signInForm.dispatchEvent(new Event("submit"));
-    }
+    const isRemember = rememberMeCheckbox ? rememberMeCheckbox.checked : false;
+    performSignIn(demoEmail, demoPassword, isRemember);
   });
 }
 
@@ -1229,7 +1285,8 @@ if (checkoutForm) {
       createdAt: new Date().toISOString(),
     };
 
-    const sessions = JSON.parse(localStorage.getItem("cineSelect_sessions")) || [];
+    const rawSessions = safeGetJSON("cineSelect_sessions", []);
+    const sessions = Array.isArray(rawSessions) ? rawSessions : [];
     sessions.unshift(newSession);
     localStorage.setItem("cineSelect_sessions", JSON.stringify(sessions));
 
@@ -1327,7 +1384,8 @@ function renderAccountSessions() {
   const currentUser = getCurrentUser();
   if (!currentUser || !accountSessionsList) return;
 
-  const allSessions = JSON.parse(localStorage.getItem("cineSelect_sessions")) || [];
+  const rawSessions = safeGetJSON("cineSelect_sessions", []);
+  const allSessions = Array.isArray(rawSessions) ? rawSessions : [];
   const userSessions = allSessions.filter((s) => s.userEmail === currentUser.email);
 
   if (accountSessionsCount) {
@@ -1407,7 +1465,8 @@ if (accountSessionsList) {
     if (!toggleBtn) return;
 
     const sessionId = toggleBtn.dataset.toggleId;
-    const allSessions = JSON.parse(localStorage.getItem("cineSelect_sessions")) || [];
+    const rawSessions = safeGetJSON("cineSelect_sessions", []);
+  const allSessions = Array.isArray(rawSessions) ? rawSessions : [];
 
     const targetSession = allSessions.find((s) => s.id === sessionId);
     if (targetSession) {

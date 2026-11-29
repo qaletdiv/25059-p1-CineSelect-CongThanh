@@ -868,7 +868,7 @@ function openMovieDetail(movieId) {
         <span class="badge badge--genre">${movie.genre}</span>
       </div>
       <h2 class="movie-detail__title">${movie.title}</h2>
-      ${movie.originalTitle !== movie.title ? `<p class="movie-detail__original-title">Tựa gốc: ${movie.originalTitle}</p>` : ""}
+      ${movie.originalTitle !== movie.title ? `<p class="movie-detail__original-title">Original title: ${movie.originalTitle}</p>` : ""}
       <div class="movie-detail__meta-row">
         <span>${movie.year}</span> • <span>${movie.duration}</span>
       </div>
@@ -905,9 +905,9 @@ function openMovieDetail(movieId) {
         </div>
       </div>
 
-      <!-- 3 Phim cùng thể loại gợi ý -->
+      <!-- 3 Recommended Films -->
       <div class="movie-detail__related">
-        <h3 class="movie-detail__related-title">Gợi ý tác phẩm cùng thể loại</h3>
+        <h3 class="movie-detail__related-title">Recommended Films</h3>
         <div class="movie-detail__related-grid">
           ${relatedMovies
             .map(
@@ -1017,7 +1017,7 @@ function parseDurationToMinutes(durationStr) {
 
 function formatTotalWatchTime(movieList) {
   if (!movieList || movieList.length === 0) {
-    return "Tổng 0 phim — 0 phút";
+    return "Total 0 films — 0m";
   }
 
   const totalMinutes = movieList.reduce((sum, movie) => {
@@ -1029,14 +1029,14 @@ function formatTotalWatchTime(movieList) {
 
   let timeString = "";
   if (hours > 0 && minutes > 0) {
-    timeString = `${hours} giờ ${minutes} phút`;
+    timeString = `${hours}h ${minutes}m`;
   } else if (hours > 0) {
-    timeString = `${hours} giờ`;
+    timeString = `${hours}h`;
   } else {
-    timeString = `${minutes} phút`;
+    timeString = `${minutes}m`;
   }
 
-  return `Tổng ${movieList.length} phim — ${timeString}`;
+  return `Total ${movieList.length} film${movieList.length === 1 ? "" : "s"} — ${timeString}`;
 }
 
 function toggleWatchlist(movieId) {
@@ -1411,7 +1411,7 @@ function renderAccountSessions() {
           <div class="session-card__header">
             <span class="session-card__code">${safeId}</span>
             <span class="session-card__status-badge ${isCompleted ? "session-card__status-badge--completed" : "session-card__status-badge--upcoming"}">
-              ${isCompleted ? "✓ Completed (Đã xem xong)" : "⏳ Upcoming (Sắp tới)"}
+              ${isCompleted ? "✓ Completed" : "⏳ Upcoming"}
             </span>
           </div>
 
@@ -1443,7 +1443,7 @@ function renderAccountSessions() {
               class="session-card__toggle-btn"
               data-toggle-id="${safeId}"
             >
-              ${isCompleted ? "Mark as Upcoming" : "Mark as Watched (Đánh dấu đã xem)"}
+              ${isCompleted ? "Mark as Upcoming" : "Mark as Watched"}
             </button>
           </div>
         </div>

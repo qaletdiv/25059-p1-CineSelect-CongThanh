@@ -53,6 +53,23 @@
   border-color: #d97706;
 }
 
+/* Saved pill badge on bookmarked movie cards */
+.movie-card__saved-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 5px 12px;
+  border-radius: 50px;
+  background: rgba(245, 158, 11, 0.92);
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  z-index: 5;
+  pointer-events: none;
+}
+
 /* Bookmark button inside Detail Modal */
 .movie-detail__actions {
   display: flex;
@@ -888,4 +905,59 @@
   .footer__text {
     text-align: center;
   }
+}
+
+/* Gallery pagination */
+.gallery__pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 40px;
+  flex-wrap: wrap;
+}
+
+.pagination__btn {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 50px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pagination__btn:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.pagination__btn--active {
+  background-color: #12243d;
+  color: #ffffff;
+  border-color: #12243d;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(18, 36, 61, 0.2);
+}
+
+.pagination__btn--active:hover:not(:disabled) {
+  background-color: #1e3a5f;
+  border-color: #1e3a5f;
+  color: #ffffff;
+}
+
+.pagination__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination__info {
+  font-size: 13px;
+  color: #64748b;
+  margin-left: 8px;
 }

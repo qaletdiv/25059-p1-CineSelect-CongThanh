@@ -354,6 +354,10 @@ const genres = [
 ];
 
 const moviesGrid = document.querySelector(".gallery__grid");
+const paginationContainer = document.querySelector("#gallery-pagination");
+const ITEMS_PER_PAGE = 6;
+let currentPage = 1;
+let currentFilteredMovies = [...moviesInfor];
 const searchInput = document.querySelector(".search-bar__input");
 const sortSelect = document.querySelector("#sort-select");
 const ratingSelect = document.querySelector("#rating-select");
@@ -490,6 +494,7 @@ function renderMovies(movieList) {
       movieCard.style.backgroundImage = `linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.25) 55%, transparent 100%), url("${movie.poster}")`;
     }
     movieCard.innerHTML = `
+      ${isBookmarked ? `<span class="movie-card__saved-badge">✓ Saved</span>` : ""}
       <button
         type="button"
         class="movie-card__bookmark ${isBookmarked ? "movie-card__bookmark--active" : ""}"
@@ -512,7 +517,7 @@ function renderMovies(movieList) {
 }
 
 // Unified Filter & Sort Pipeline
-function applyAllFiltersAndSort() {
+function applyAllFiltersAndSort(resetPage = true) {
   let result = [...moviesInfor];
 
   // 1. Search keyword (Title, Genre, Director, or Cast)
@@ -575,7 +580,88 @@ function applyAllFiltersAndSort() {
     }
   }
 
-  renderMovies(result);
+  currentFilteredMovies = result;
+  if (resetPage) {
+    currentPage = 1;
+  }
+  renderPaginatedMovies();
+}
+
+function renderPaginatedMovies() {
+  const totalItems = currentFilteredMovies.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const pageItems = currentFilteredMovies.slice(
+    startIndex,
+    startIndex + ITEMS_PER_PAGE,
+  );
+
+  renderMovies(pageItems);
+  renderPagination(totalPages, totalItems, startIndex);
+}
+
+function renderPagination(totalPages, totalItems, startIndex) {
+  if (!paginationContainer) return;
+
+  if (totalItems === 0 || totalPages <= 1) {
+    paginationContainer.innerHTML = "";
+    return;
+  }
+
+  const endItem = Math.min(startIndex + ITEMS_PER_PAGE, totalItems);
+  let buttonsHTML = `
+    <button
+      type="button"
+      class="pagination__btn"
+      data-page="${currentPage - 1}"
+      ${currentPage === 1 ? "disabled" : ""}
+    >
+      &larr; Prev
+    </button>
+  `;
+
+  for (let i = 1; i <= totalPages; i++) {
+    buttonsHTML += `
+      <button
+        type="button"
+        class="pagination__btn ${i === currentPage ? "pagination__btn--active" : ""}"
+        data-page="${i}"
+      >
+        ${i}
+      </button>
+    `;
+  }
+
+  buttonsHTML += `
+    <button
+      type="button"
+      class="pagination__btn"
+      data-page="${currentPage + 1}"
+      ${currentPage === totalPages ? "disabled" : ""}
+    >
+      Next &rarr;
+    </button>
+    <span class="pagination__info">Showing ${startIndex + 1}–${endItem} of ${totalItems} films</span>
+  `;
+
+  paginationContainer.innerHTML = buttonsHTML;
+}
+
+if (paginationContainer) {
+  paginationContainer.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-page]");
+    if (!btn || btn.disabled) return;
+
+    currentPage = Number(btn.dataset.page);
+    renderPaginatedMovies();
+    document
+      .querySelector("#the-collection")
+      ?.scrollIntoView({ behavior: "smooth" });
+  });
 }
 
 // Genre Quick Filter Buttons
@@ -599,17 +685,27 @@ genreButtons.forEach((button) => {
 
 // Search bar input
 if (searchInput) {
-  searchInput.addEventListener("input", applyAllFiltersAndSort);
+  searchInput.addEventListener("input", () => applyAllFiltersAndSort(true));
+}
+
+const searchBtn = document.querySelector(".search-bar__btn");
+if (searchBtn) {
+  searchBtn.addEventListener("click", () => {
+    applyAllFiltersAndSort(true);
+    document
+      .querySelector("#the-collection")
+      ?.scrollIntoView({ behavior: "smooth" });
+  });
 }
 
 // IMDb Rating filter change
 if (ratingSelect) {
-  ratingSelect.addEventListener("change", applyAllFiltersAndSort);
+  ratingSelect.addEventListener("change", () => applyAllFiltersAndSort(true));
 }
 
 // Sort Select change
 if (sortSelect) {
-  sortSelect.addEventListener("change", applyAllFiltersAndSort);
+  sortSelect.addEventListener("change", () => applyAllFiltersAndSort(true));
 }
 
 // Advance Filter Modal Toggle
@@ -1260,7 +1356,7 @@ function toggleWatchlist(movieId) {
   }
 
   saveWatchlist(watchlist);
-  applyAllFiltersAndSort();
+  applyAllFiltersAndSort(false);
 
   if (watchlistModal && watchlistModal.classList.contains("modal--open")) {
     renderWatchlistModal();

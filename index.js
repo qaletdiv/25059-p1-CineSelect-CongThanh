@@ -14,6 +14,7 @@ const moviesInfor = [
     year: 2024,
     duration: "1h 42m",
     rating: 8.4,
+    poster: "https://image.tmdb.org/t/p/w780/wTnV3PCVW5O92JMrFvvrRcV39RU.jpg",
     className: "movie-card--bg-1",
   },
   {
@@ -31,6 +32,7 @@ const moviesInfor = [
     year: 2024,
     duration: "2h 46m",
     rating: 8.5,
+    poster: "https://image.tmdb.org/t/p/w780/8AsDR2o5AC3V8Jmj6JH6cpta7dz.jpg",
     className: "movie-card--bg-2",
   },
   {
@@ -48,6 +50,7 @@ const moviesInfor = [
     year: 2023,
     duration: "1h 46m",
     rating: 7.8,
+    poster: "https://image.tmdb.org/t/p/w780/k3waqVXSnvCZWfJYNtdamTgTtTA.jpg",
     className: "movie-card--bg-3",
   },
   {
@@ -65,6 +68,7 @@ const moviesInfor = [
     year: 2023,
     duration: "2h 20m",
     rating: 8.6,
+    poster: "https://image.tmdb.org/t/p/w780/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",
     className: "movie-card--bg-4",
   },
   {
@@ -82,6 +86,7 @@ const moviesInfor = [
     year: 2023,
     duration: "2h 31m",
     rating: 7.7,
+    poster: "https://image.tmdb.org/t/p/w780/1ho0d4LNZw3Y0voeKmSvPSgJOJ2.jpg",
     className: "movie-card--bg-5",
   },
   {
@@ -99,6 +104,7 @@ const moviesInfor = [
     year: 2023,
     duration: "2h 13m",
     rating: 7.9,
+    poster: "https://image.tmdb.org/t/p/w780/VHSzNBTwxV8vh7wylo7O9CLdac.jpg",
     className: "movie-card--bg-6",
   },
   {
@@ -116,6 +122,7 @@ const moviesInfor = [
     year: 2023,
     duration: "3h 00m",
     rating: 8.9,
+    poster: "https://image.tmdb.org/t/p/w780/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
     className: "movie-card--bg-7",
   },
   {
@@ -133,6 +140,7 @@ const moviesInfor = [
     year: 2023,
     duration: "2h 21m",
     rating: 7.9,
+    poster: "https://image.tmdb.org/t/p/w780/kCGlIMHnOm8JPXq3rXM6c5wMxcT.jpg",
     className: "movie-card--bg-8",
   },
   {
@@ -150,6 +158,187 @@ const moviesInfor = [
     year: 2022,
     duration: "2h 19m",
     rating: 7.1,
+    poster: "https://image.tmdb.org/t/p/w780/vDGr1YdrlfbU9wxTOdpf3zChmv9.jpg",
+    className: "movie-card--bg-9",
+  },
+  {
+    id: 10,
+    title: "Interstellar",
+    originalTitle: "Interstellar",
+    genre: "Sci-Fi",
+    director: "Christopher Nolan",
+    cast: "Matthew McConaughey, Anne Hathaway, Jessica Chastain, Michael Caine",
+    ageRating: "PG-13",
+    description:
+      "When Earth becomes uninhabitable in the future, a farmer and ex-NASA pilot is tasked with piloting a spacecraft through a wormhole to find a new home for humanity.",
+    synopsis:
+      "Set in a dystopian future where humanity is struggling to survive on a dying Earth, former NASA pilot Joseph Cooper is recruited to lead a daring mission through a newly discovered wormhole near Saturn, searching for habitable planets across the galaxy while racing against the relentless pull of time.",
+    year: 2014,
+    duration: "2h 49m",
+    rating: 8.7,
+    poster: "https://image.tmdb.org/t/p/w780/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+    className: "movie-card--bg-7",
+  },
+  {
+    id: 11,
+    title: "Inception",
+    originalTitle: "Inception",
+    genre: "Sci-Fi",
+    director: "Christopher Nolan",
+    cast: "Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page, Tom Hardy",
+    ageRating: "PG-13",
+    description:
+      "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.",
+    synopsis:
+      "Dom Cobb is a skilled thief, the absolute best in the dangerous art of extraction—stealing valuable secrets from deep within the subconscious during the dream state. Offered a chance at redemption to erase his criminal history, Cobb must assemble a specialist team to pull off the impossible: inception, planting an idea rather than stealing one.",
+    year: 2010,
+    duration: "2h 28m",
+    rating: 8.8,
+    poster: "https://image.tmdb.org/t/p/w780/8GkuHWsVjEnQsga3gBj4CtY2ZHl.jpg",
+    className: "movie-card--bg-3",
+  },
+  {
+    id: 12,
+    title: "Parasite",
+    originalTitle: "Gisaengchung",
+    genre: "Drama",
+    director: "Bong Joon-ho",
+    cast: "Song Kang-ho, Lee Sun-kyun, Cho Yeo-jeong, Choi Woo-shik",
+    ageRating: "R",
+    description:
+      "Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.",
+    synopsis:
+      "All unemployed, Ki-taek's family takes peculiar interest in the wealthy and glamorous Parks for their livelihood until they get entangled in an unexpected incident. One by one, the cunning Kim family infiltrates the Park household as unrelated, highly qualified professionals, sparking a darkly comedic and tragic collision of social classes.",
+    year: 2019,
+    duration: "2h 12m",
+    rating: 8.5,
+    poster: "https://image.tmdb.org/t/p/w780/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+    className: "movie-card--bg-5",
+  },
+  {
+    id: 13,
+    title: "Spirited Away",
+    originalTitle: "Sen to Chihiro no Kamikakushi",
+    genre: "Animation",
+    director: "Hayao Miyazaki",
+    cast: "Rumi Hiiragi, Miyu Irino, Mari Natsuki, Bunta Sugawara",
+    ageRating: "PG",
+    description:
+      "During her family's move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches, and spirits.",
+    synopsis:
+      "Ten-year-old Chihiro Ogino stumbles upon an abandoned amusement park with her parents, only to discover it is a magical resort for supernatural spirits. After her parents are transformed into giant pigs by the witch Yubaba, Chihiro must take a job at a mystical bathhouse and find the courage to free herself and her family.",
+    year: 2001,
+    duration: "2h 05m",
+    rating: 8.6,
+    poster: "https://image.tmdb.org/t/p/w780/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+    className: "movie-card--bg-1",
+  },
+  {
+    id: 14,
+    title: "Top Gun: Maverick",
+    originalTitle: "Top Gun: Maverick",
+    genre: "Action",
+    director: "Joseph Kosinski",
+    cast: "Tom Cruise, Miles Teller, Jennifer Connelly, Jon Hamm",
+    ageRating: "PG-13",
+    description:
+      "After thirty years, Maverick is still pushing the envelope as a top naval aviator, but must confront ghosts of his past when leading a specialized mission.",
+    synopsis:
+      "After more than thirty years of service as one of the Navy's top aviators, Pete 'Maverick' Mitchell is where he belongs, pushing the envelope as a courageous test pilot. Ordered back to Top Gun to train a detachment of elite graduates for an unprecedented, near-impossible mission, Maverick must confront his deepest fears and the son of his late best friend.",
+    year: 2022,
+    duration: "2h 10m",
+    rating: 8.2,
+    poster: "https://image.tmdb.org/t/p/w780/62HCnUTziyWcpDaBO2i1DX17ljH.jpg",
+    className: "movie-card--bg-2",
+  },
+  {
+    id: 15,
+    title: "Mad Max: Fury Road",
+    originalTitle: "Mad Max: Fury Road",
+    genre: "Action",
+    director: "George Miller",
+    cast: "Tom Hardy, Charlize Theron, Nicholas Hoult, Hugh Keays-Byrne",
+    ageRating: "R",
+    description:
+      "In a post-apocalyptic wasteland, a woman rebels against a tyrannical ruler in search for her homeland with the aid of a group of female prisoners and a drifter named Max.",
+    synopsis:
+      "Haunted by his turbulent past, Max Rockatansky believes the best way to survive is to wander alone. Nevertheless, he becomes swept up with a group fleeing across the Wasteland in a War Rig driven by the elite Imperator Furiosa, triggering a relentless, high-octane Road War against the ruthless warlord Immortan Joe.",
+    year: 2015,
+    duration: "2h 00m",
+    rating: 8.1,
+    poster: "https://image.tmdb.org/t/p/w780/hA2ple9q4qnwxp3hKVNhroipsir.jpg",
+    className: "movie-card--bg-6",
+  },
+  {
+    id: 16,
+    title: "Everything Everywhere All at Once",
+    originalTitle: "Everything Everywhere All at Once",
+    genre: "Adventure",
+    director: "Daniel Kwan, Daniel Scheinert",
+    cast: "Michelle Yeoh, Stephanie Hsu, Ke Huy Quan, Jamie Lee Curtis",
+    ageRating: "R",
+    description:
+      "A middle-aged Chinese immigrant is swept up into an insane adventure in which she alone can save existence by exploring other universes.",
+    synopsis:
+      "Exhausted laundromat owner Evelyn Wang is struggling to hold her family together while facing an IRS audit. Suddenly, she is pulled into a mind-bending multiverse conflict where she must channel the skills and memories of infinite alternate versions of herself to stop a powerful entity from destroying all realities.",
+    year: 2022,
+    duration: "2h 19m",
+    rating: 7.8,
+    poster: "https://image.tmdb.org/t/p/w780/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg",
+    className: "movie-card--bg-4",
+  },
+  {
+    id: 17,
+    title: "The Batman",
+    originalTitle: "The Batman",
+    genre: "Crime",
+    director: "Matt Reeves",
+    cast: "Robert Pattinson, Zoë Kravitz, Paul Dano, Jeffrey Wright",
+    ageRating: "PG-13",
+    description:
+      "When a sadistic serial killer begins murdering key political figures in Gotham, Batman is forced to investigate the city's hidden corruption.",
+    synopsis:
+      "Two years of stalking the streets as the Batman have struck fear into the hearts of Gotham's criminals. When a cryptic killer known as the Riddler targets Gotham's elite with a trail of sadistic puzzles, Bruce Wayne must forge new alliances and uncover deep-seated corruption tied to his own family's past.",
+    year: 2022,
+    duration: "2h 56m",
+    rating: 7.8,
+    poster: "https://image.tmdb.org/t/p/w780/74xTEgt7R36Fpooo50r9T25onhq.jpg",
+    className: "movie-card--bg-7",
+  },
+  {
+    id: 18,
+    title: "Knives Out",
+    originalTitle: "Knives Out",
+    genre: "Mystery",
+    director: "Rian Johnson",
+    cast: "Daniel Craig, Ana de Armas, Chris Evans, Jamie Lee Curtis",
+    ageRating: "PG-13",
+    description:
+      "A detective investigates the death of the patriarch of an eccentric, combative family.",
+    synopsis:
+      "When renowned crime novelist Harlan Thrombey is found dead at his estate just after his 85th birthday, the inquisitive and debonair Detective Benoit Blanc is mysteriously enlisted to investigate. From Harlan's dysfunctional family to his devoted staff, Blanc sifts through a web of red herrings and self-serving lies to uncover the truth.",
+    year: 2019,
+    duration: "2h 10m",
+    rating: 7.9,
+    poster: "https://upload.wikimedia.org/wikipedia/en/1/1f/Knives_Out_poster.jpeg",
+    className: "movie-card--bg-8",
+  },
+  {
+    id: 19,
+    title: "The Grand Budapest Hotel",
+    originalTitle: "The Grand Budapest Hotel",
+    genre: "Comedy",
+    director: "Wes Anderson",
+    cast: "Ralph Fiennes, Tony Revolori, F. Murray Abraham, Saoirse Ronan",
+    ageRating: "R",
+    description:
+      "A writer encounters the owner of an aging high-class hotel, who tells him of his early years serving as a lobby boy in the hotel's glorious years.",
+    synopsis:
+      "Between the two World Wars, legendary concierge Monsieur Gustave H. and his trusted lobby boy Zero Moustafa run the opulent Grand Budapest Hotel in the Republic of Zubrowka. When one of Gustave's wealthy elderly guests dies mysteriously and bequeaths him a priceless Renaissance painting, the pair become entangled in a whimsical caper involving theft, murder, and a bitter family fortune.",
+    year: 2014,
+    duration: "1h 39m",
+    rating: 8.1,
+    poster: "https://image.tmdb.org/t/p/w780/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg",
     className: "movie-card--bg-9",
   },
 ];
@@ -297,6 +486,9 @@ function renderMovies(movieList) {
     const movieCard = document.createElement("div");
     movieCard.className = `movie-card ${movie.className}`;
     movieCard.dataset.id = movie.id;
+    if (movie.poster) {
+      movieCard.style.backgroundImage = `linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.25) 55%, transparent 100%), url("${movie.poster}")`;
+    }
     movieCard.innerHTML = `
       <button
         type="button"
@@ -437,9 +629,13 @@ if (moreFiltersBtn && filterModal && closeModalBtn) {
   });
 }
 
-// Hero Featured Card -> open The Wild Robot detail
+// Hero Featured Card -> open The Wild Robot detail & load poster
 const heroFeatured = document.querySelector(".hero__featured");
 if (heroFeatured) {
+  const featuredMovie = moviesInfor.find((m) => m.id === 1);
+  if (featuredMovie && featuredMovie.poster) {
+    heroFeatured.style.backgroundImage = `linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.25) 60%, transparent 100%), url("${featuredMovie.poster}")`;
+  }
   heroFeatured.addEventListener("click", () => openMovieDetail(1));
 }
 
@@ -860,8 +1056,12 @@ function openMovieDetail(movieId) {
   const relatedMovies = getRelatedMovies(movie);
   const isBookmarked = isMovieInWatchlist(movie.id);
 
+  const heroBgStyle = movie.poster
+    ? `style="background-image: linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.45) 60%, rgba(15, 23, 42, 0.25) 100%), url('${movie.poster}');"`
+    : "";
+
   movieDetailContent.innerHTML = `
-    <div class="movie-detail__hero ${movie.className}">
+    <div class="movie-detail__hero ${movie.className}" ${heroBgStyle}>
       <div class="movie-detail__badges">
         <span class="badge badge--rating">★ ${movie.rating}</span>
         <span class="badge badge--age">${movie.ageRating}</span>
@@ -912,7 +1112,7 @@ function openMovieDetail(movieId) {
           ${relatedMovies
             .map(
               (rel) => `
-            <div class="related-card ${rel.className}" data-id="${rel.id}">
+            <div class="related-card ${rel.className}" data-id="${rel.id}" ${rel.poster ? `style="background-image: linear-gradient(to top, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.25) 60%, transparent 100%), url('${rel.poster}');"` : ""}>
               <p class="related-card__title">${rel.title}</p>
               <p class="related-card__meta">★ ${rel.rating} • ${rel.year}</p>
             </div>
@@ -1097,7 +1297,7 @@ function renderWatchlistModal() {
     .map(
       (movie) => `
       <div class="watchlist-item" data-id="${movie.id}">
-        <div class="watchlist-item__thumb ${movie.className}"></div>
+        <div class="watchlist-item__thumb ${movie.className}" ${movie.poster ? `style="background-image: url('${movie.poster}');"` : ""}></div>
         <div class="watchlist-item__info">
           <h4 class="watchlist-item__title">${movie.title}</h4>
           <div class="watchlist-item__meta">

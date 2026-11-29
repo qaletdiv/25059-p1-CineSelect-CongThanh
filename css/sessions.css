@@ -1,12 +1,19 @@
-/* ========================================================
-   CineSelect - Sessions, Watchlist & Account Styles
-   ======================================================== */
+/* Sessions, watchlist & account styles */
 
 /* --- 1. BOOKMARK BUTTONS & HEADER BADGE --- */
 .movie-card,
 .hero__featured {
   position: relative;
   cursor: pointer;
+  background-size: cover;
+  background-position: center;
+}
+
+.movie-detail__hero,
+.related-card,
+.watchlist-item__thumb {
+  background-size: cover;
+  background-position: center;
 }
 
 /* Bookmark button on movie card (Grid) */

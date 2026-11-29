@@ -385,32 +385,6 @@ function simpleHash(str) {
   return (hash >>> 0).toString(16);
 }
 
-// Security helpers: XSS escape & salted 1-way hash
-function escapeHTML(str) {
-  if (!str) return "";
-  const div = document.createElement("div");
-  div.textContent = String(str);
-  return div.innerHTML;
-}
-
-function simpleHash(str) {
-  const salted = "CineSelect_2026_" + str;
-  let hash = 5381;
-  for (let i = 0; i < salted.length; i++) {
-    hash = (hash * 33) ^ salted.charCodeAt(i);
-  }
-  return (hash >>> 0).toString(16);
-}
-
-function safeGetJSON(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 // Toast notification helper
 function showToast(message, type = "info") {
   let container = document.querySelector(".toast-container");
@@ -433,6 +407,15 @@ function showToast(message, type = "info") {
     toast.classList.remove("toast--show");
     setTimeout(() => toast.remove(), 250);
   }, 3000);
+}
+
+function safeGetJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 // Watchlist localStorage helpers (per-user)
@@ -1079,7 +1062,7 @@ if (signInForm) {
   });
 }
 
-// Demo login button
+// Demo Login Button
 const demoLoginBtn = document.querySelector("#demo-login-btn");
 if (demoLoginBtn) {
   demoLoginBtn.addEventListener("click", () => {
@@ -1288,9 +1271,7 @@ if (movieDetailContent) {
   });
 }
 
-// --------------------------------------------------------
-// Watchlist Logic & Duration Calculation (A.6)
-// --------------------------------------------------------
+// Watchlist modal & duration calculation
 const watchlistModal = document.querySelector("#watchlist-modal");
 const closeWatchlistBtn = document.querySelector("#close-watchlist-btn");
 const navMyListLink = document.querySelector("#nav-my-list");
@@ -1466,9 +1447,7 @@ if (clearWatchlistBtn) {
   });
 }
 
-// --------------------------------------------------------
-// Session Confirmation & Checkout (A.7)
-// --------------------------------------------------------
+// Session confirmation & checkout
 const checkoutModal = document.querySelector("#checkout-modal");
 const closeCheckoutBtn = document.querySelector("#close-checkout-btn");
 const checkoutForm = document.querySelector("#checkout-form");
@@ -1500,7 +1479,7 @@ function openCheckoutModal() {
 
   if (sessionHostName) sessionHostName.value = currentUser.name || "";
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = new Date().toLocaleDateString("en-CA");
   if (sessionDate) {
     sessionDate.min = today;
     if (!sessionDate.value) sessionDate.value = today;
@@ -1595,13 +1574,13 @@ if (checkoutForm) {
   });
 }
 
-// --------------------------------------------------------
-// Session Success Confirmation (A.8)
-// --------------------------------------------------------
+// Session success confirmation
 const sessionSuccessModal = document.querySelector("#session-success-modal");
 const successSessionCode = document.querySelector("#success-session-code");
 const successSessionDatetime = document.querySelector("#success-session-datetime");
 const successSessionDevice = document.querySelector("#success-session-device");
+const successSessionNotesWrap = document.querySelector("#success-session-notes-wrap");
+const successSessionNotes = document.querySelector("#success-session-notes");
 const successContinueBtn = document.querySelector("#success-continue-btn");
 const successHistoryBtn = document.querySelector("#success-history-btn");
 
@@ -1611,6 +1590,15 @@ function openSuccessModal(session) {
   if (successSessionCode) successSessionCode.textContent = session.id;
   if (successSessionDatetime) successSessionDatetime.textContent = `${session.date} at ${session.time}`;
   if (successSessionDevice) successSessionDevice.textContent = session.device;
+
+  if (successSessionNotesWrap && successSessionNotes) {
+    if (session.notes) {
+      successSessionNotes.textContent = session.notes;
+      successSessionNotesWrap.style.display = "block";
+    } else {
+      successSessionNotesWrap.style.display = "none";
+    }
+  }
 
   sessionSuccessModal.classList.add("modal--open");
 }
@@ -1639,9 +1627,7 @@ if (sessionSuccessModal) {
   });
 }
 
-// --------------------------------------------------------
-// My Account & Session History (A.9)
-// --------------------------------------------------------
+// My account & session history
 const accountModal = document.querySelector("#account-modal");
 const closeAccountBtn = document.querySelector("#close-account-btn");
 const accountAvatar = document.querySelector("#account-avatar");
@@ -1733,6 +1719,15 @@ function renderAccountSessions() {
             </div>
           </div>
 
+          ${
+            session.notes
+              ? `<div class="session-card__notes">
+                  <span class="session-card__notes-label">Notes</span>
+                  <span>${escapeHTML(session.notes)}</span>
+                </div>`
+              : ""
+          }
+
           <div class="session-card__actions">
             <button
               type="button"
@@ -1774,9 +1769,7 @@ if (accountSessionsList) {
   });
 }
 
-// --------------------------------------------------------
-// Global Keydown Handler (ESC closes any active modal)
-// --------------------------------------------------------
+// Global ESC key handler
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeMovieDetail();

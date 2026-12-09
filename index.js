@@ -1703,6 +1703,8 @@ function renderAccountSessions() {
     .map((session) => {
       const isCompleted = session.status === "Completed";
       const safeId = escapeHTML(session.id);
+      // BUG_003: format session creation date
+      const createdDate = session.createdAt ? new Date(session.createdAt).toLocaleDateString() : "--";
       return `
         <div class="session-card" data-session-id="${safeId}">
           <div class="session-card__header">
@@ -1725,6 +1727,10 @@ function renderAccountSessions() {
               <span>Duration</span>
               <strong>${escapeHTML(session.totalDuration)}</strong>
             </div>
+            <div class="session-card__col">
+              <span>Created</span>
+              <strong>${escapeHTML(createdDate)}</strong>
+            </div>
           </div>
 
           <div class="session-card__movies">
@@ -1743,7 +1749,15 @@ function renderAccountSessions() {
               : ""
           }
 
-          <div class="session-card__actions">
+          <div class="session-card__actions" style="gap: 8px;">
+            <!-- BUG_003: open session detail modal -->
+            <button
+              type="button"
+              class="session-card__toggle-btn"
+              data-detail-id="${safeId}"
+            >
+              View Details
+            </button>
             <button
               type="button"
               class="session-card__toggle-btn"
@@ -1765,8 +1779,76 @@ if (accountModal) {
   });
 }
 
+// BUG_003: session detail modal
+const sessionDetailModal = document.querySelector("#session-detail-modal");
+const detailSessionCode = document.querySelector("#detail-session-code");
+const detailSessionStatus = document.querySelector("#detail-session-status");
+const detailSessionHost = document.querySelector("#detail-session-host");
+const detailSessionDatetime = document.querySelector("#detail-session-datetime");
+const detailSessionCreated = document.querySelector("#detail-session-created");
+const detailSessionDevice = document.querySelector("#detail-session-device");
+const detailSessionDuration = document.querySelector("#detail-session-duration");
+const detailSessionMovies = document.querySelector("#detail-session-movies");
+const detailSessionNotesWrap = document.querySelector("#detail-session-notes-wrap");
+const detailSessionNotes = document.querySelector("#detail-session-notes");
+const closeSessionDetailBtn = document.querySelector("#close-session-detail-btn");
+
+function openSessionDetailModal(session) {
+  if (!sessionDetailModal) return;
+
+  if (detailSessionCode) detailSessionCode.textContent = session.id;
+  if (detailSessionStatus) detailSessionStatus.textContent = session.status || "Upcoming";
+  if (detailSessionHost) detailSessionHost.textContent = session.hostName || "--";
+  if (detailSessionDatetime) detailSessionDatetime.textContent = `${session.date} at ${session.time}`;
+  if (detailSessionCreated) {
+    detailSessionCreated.textContent = session.createdAt
+      ? new Date(session.createdAt).toLocaleDateString()
+      : "--";
+  }
+  if (detailSessionDevice) detailSessionDevice.textContent = session.device || "--";
+  if (detailSessionDuration) detailSessionDuration.textContent = session.totalDuration || "--";
+
+  if (detailSessionMovies) {
+    const movies = Array.isArray(session.movies) ? session.movies : [];
+    detailSessionMovies.innerHTML = movies
+      .map((m) => `<span class="session-card__tag">${escapeHTML(m.title)}${m.duration ? ` • ${escapeHTML(m.duration)}` : ""}</span>`)
+      .join("");
+  }
+
+  if (detailSessionNotesWrap && detailSessionNotes) {
+    if (session.notes) {
+      detailSessionNotes.textContent = session.notes;
+      detailSessionNotesWrap.style.display = "block";
+    } else {
+      detailSessionNotesWrap.style.display = "none";
+    }
+  }
+
+  sessionDetailModal.classList.add("modal--open");
+}
+
+function closeSessionDetailModal() {
+  if (sessionDetailModal) sessionDetailModal.classList.remove("modal--open");
+}
+
+if (closeSessionDetailBtn) closeSessionDetailBtn.addEventListener("click", closeSessionDetailModal);
+if (sessionDetailModal) {
+  sessionDetailModal.addEventListener("click", (e) => {
+    if (e.target === sessionDetailModal) closeSessionDetailModal();
+  });
+}
+
 if (accountSessionsList) {
   accountSessionsList.addEventListener("click", (e) => {
+    const detailBtn = e.target.closest("[data-detail-id]");
+    if (detailBtn) {
+      const rawSessions = safeGetJSON("cineSelect_sessions", []);
+      const allSessions = Array.isArray(rawSessions) ? rawSessions : [];
+      const targetSession = allSessions.find((s) => s.id === detailBtn.dataset.detailId);
+      if (targetSession) openSessionDetailModal(targetSession);
+      return;
+    }
+
     const toggleBtn = e.target.closest("[data-toggle-id]");
     if (!toggleBtn) return;
 

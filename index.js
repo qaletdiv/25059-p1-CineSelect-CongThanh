@@ -554,8 +554,14 @@ function applyAllFiltersAndSort(resetPage = true) {
     const selectedSort = sortSelect.value;
     if (selectedSort === "rating-desc") {
       result.sort((a, b) => b.rating - a.rating);
+    } else if (selectedSort === "rating-asc") {
+      // BUG_001: sort by lowest rating
+      result.sort((a, b) => a.rating - b.rating);
     } else if (selectedSort === "year-desc") {
       result.sort((a, b) => b.year - a.year);
+    } else if (selectedSort === "year-asc") {
+      // BUG_001: sort by oldest release year
+      result.sort((a, b) => a.year - b.year);
     } else if (selectedSort === "title-asc") {
       result.sort((a, b) => a.title.localeCompare(b.title));
     } else if (selectedSort === "title-desc") {

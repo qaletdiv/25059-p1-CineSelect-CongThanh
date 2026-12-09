@@ -1585,6 +1585,7 @@ const sessionSuccessModal = document.querySelector("#session-success-modal");
 const successSessionCode = document.querySelector("#success-session-code");
 const successSessionDatetime = document.querySelector("#success-session-datetime");
 const successSessionDevice = document.querySelector("#success-session-device");
+const successSessionMovies = document.querySelector("#success-session-movies");
 const successSessionNotesWrap = document.querySelector("#success-session-notes-wrap");
 const successSessionNotes = document.querySelector("#success-session-notes");
 const successContinueBtn = document.querySelector("#success-continue-btn");
@@ -1596,6 +1597,14 @@ function openSuccessModal(session) {
   if (successSessionCode) successSessionCode.textContent = session.id;
   if (successSessionDatetime) successSessionDatetime.textContent = `${session.date} at ${session.time}`;
   if (successSessionDevice) successSessionDevice.textContent = session.device;
+
+  // BUG_002: render selected movie titles as tags
+  if (successSessionMovies) {
+    const movies = Array.isArray(session.movies) ? session.movies : [];
+    successSessionMovies.innerHTML = movies
+      .map((m) => `<span class="session-card__tag">${escapeHTML(m.title)}</span>`)
+      .join("");
+  }
 
   if (successSessionNotesWrap && successSessionNotes) {
     if (session.notes) {

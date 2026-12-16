@@ -1869,6 +1869,11 @@ if (accountSessionsList) {
 // Global ESC key handler
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    // BUG_003: close only the detail popup, keep account history open behind it
+    if (sessionDetailModal && sessionDetailModal.classList.contains("modal--open")) {
+      closeSessionDetailModal();
+      return;
+    }
     closeMovieDetail();
     closeAuthModal();
     closeWatchlistModal();
